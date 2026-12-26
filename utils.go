@@ -272,6 +272,18 @@ func decryptSessionId(privk string, csid string, mk []byte) (string, error) {
 
 }
 
+// randA32 returns n cryptographically secure random 32 bit words.
+//
+// It must be used to generate file and folder keys: math/rand is not
+// suitable for key material.
+func randA32(n int) ([]uint32, error) {
+	b := make([]byte, 4*n)
+	if _, err := rand.Read(b); err != nil {
+		return nil, err
+	}
+	return bytes_to_a32(b)
+}
+
 // chunkSize describes a size and position of chunk
 type chunkSize struct {
 	position int64

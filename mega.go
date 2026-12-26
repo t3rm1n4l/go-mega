@@ -12,7 +12,6 @@ import (
 	"io"
 	"log"
 	"math/big"
-	mrand "math/rand"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -1421,10 +1420,9 @@ func (m *Mega) NewUpload(parent *Node, name string, fileSize int64) (*Upload, er
 		return nil, err
 	}
 
-	ukey := []uint32{0, 0, 0, 0, 0, 0}
-	for i := range ukey {
-		ukey[i] = uint32(mrand.Int31())
-
+	ukey, err := randA32(6)
+	if err != nil {
+		return nil, err
 	}
 
 	kbytes, err := a32_to_bytes(ukey[:4])
@@ -1840,9 +1838,9 @@ func (m *Mega) CreateDir(name string, parent *Node) (*Node, error) {
 	var msg [1]UploadCompleteMsg
 	var res [1]UploadCompleteResp
 
-	compkey := []uint32{0, 0, 0, 0, 0, 0}
-	for i := range compkey {
-		compkey[i] = uint32(mrand.Int31())
+	compkey, err := randA32(6)
+	if err != nil {
+		return nil, err
 	}
 
 	master_aes, err := aes.NewCipher(m.k)
